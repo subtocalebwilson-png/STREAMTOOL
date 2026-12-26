@@ -47,7 +47,7 @@ export function createApp() {
     }),
   );
 
-  app.get('*', (req, res, next) => {
+  app.get('/{*splat}', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
     const indexPath = path.join(distDir, 'index.html');
     if (fs.existsSync(indexPath)) {

@@ -344,7 +344,7 @@ export function generateVideoPlan(input = {}) {
       lines,
       bullets,
       quote: visual === 'quote' ? fill(pick(rng, QUOTES), { topic: title }) : null,
-      stat: visual === 'stat' ? Math.max(3, Math.round(((i * 7) % 9) + 3)) : null,
+      stat: visual === 'stat' ? i + 1 : null,
     });
   }
 

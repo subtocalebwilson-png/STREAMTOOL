@@ -132,3 +132,26 @@ test('unknown API route returns JSON 404', async () => {
   const json = await res.json();
   assert.ok(json.error);
 });
+
+test('plan endpoints answer unsupported methods with 405 and Allow: POST', async () => {
+  for (const path of ['/api/video/plan', '/api/plan']) {
+    const res = await fetch(`${base}${path}`);
+    assert.equal(res.status, 405, `${path} GET should be 405`);
+    assert.equal(res.headers.get('allow'), 'POST');
+    const json = await res.json();
+    assert.ok(json.error);
+  }
+});
+
+test('POST /api/plan alias returns the same free plan', async () => {
+  const res = await fetch(`${base}/api/plan`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'mobile streaming tips for new creators', durationMinutes: 3 }),
+  });
+  assert.equal(res.status, 200);
+  const json = await res.json();
+  assert.equal(json.totalSeconds, 180);
+  assert.equal(json.generator.cost, 0);
+  assert.equal(json.generator.creditsUsed, 0);
+});

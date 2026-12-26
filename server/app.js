@@ -22,7 +22,7 @@ export function createApp() {
     res.json({ platforms: getPlatformCatalog() });
   });
 
-  app.post('/api/video/plan', (req, res) => {
+  const planHandler = (req, res) => {
     try {
       const plan = generateVideoPlan(req.body || {});
       res.json(plan);
@@ -34,7 +34,17 @@ export function createApp() {
       console.error('plan error', err);
       res.status(500).json({ error: 'Could not build the video plan.' });
     }
-  });
+  };
+
+  app.post('/api/video/plan', planHandler);
+  app.post('/api/plan', planHandler);
+
+  const postOnly = (req, res) => {
+    res.set('Allow', 'POST');
+    res.status(405).json({ error: 'Method not allowed. Use POST.', allow: ['POST'] });
+  };
+  app.all('/api/video/plan', postOnly);
+  app.all('/api/plan', postOnly);
 
   app.use(
     express.static(distDir, {

@@ -17,6 +17,7 @@ export interface PlanChapter {
 export interface VideoPlan {
   prompt: string;
   title: string;
+  slug: string;
   topic: string;
   style: string;
   styleLabel: string;

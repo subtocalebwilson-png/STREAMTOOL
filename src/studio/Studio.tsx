@@ -9,8 +9,8 @@ import {
 import { fetchPlatforms } from '../lib/api';
 import { formatBytes, formatClock, loadSetting, saveSetting } from '../lib/storage';
 import type { Platform } from '../lib/types';
-import { drawStudioFrame, hitTest, type DrawableMedia, type StudioLayer } from './compositor';
-import { createMusicBed, type Mood, type MusicBed } from './music';
+import { drawStudioFrame, pickLayerAt, type DrawableMedia, type StudioLayer } from './compositor';
+import { startMusicBed, type Mood, type MusicBed } from './music';
 import { startWhip, type WhipHandle, type WhipState } from './whip';
 
 interface RecordingItem {
@@ -203,9 +203,8 @@ export default function Studio({ onOpenConnect }: StudioProps) {
     const graph = audioRef.current;
     if (graph?.musicBed) {
       graph.musicBed.stop();
-      const bed = createMusicBed(next);
+      const bed = startMusicBed(graph.ctx, graph.musicGain ?? graph.dest, next, 0.55);
       graph.musicBed = bed;
-      bed.connect(graph.ctx, graph.musicGain ?? graph.dest);
     }
   }, []);
 
@@ -284,10 +283,9 @@ export default function Studio({ onOpenConnect }: StudioProps) {
   const startMusic = useCallback(async () => {
     try {
       const graph = await ensureAudio();
-      const bed = createMusicBed(mood);
       const gain = graph.ctx.createGain();
-      gain.gain.value = 0.55;
-      bed.connect(graph.ctx, gain);
+      gain.gain.value = 1;
+      const bed = startMusicBed(graph.ctx, gain, mood, 0.55);
       gain.connect(graph.dest);
       graph.musicBed = bed;
       graph.musicGain = gain;
@@ -701,7 +699,7 @@ export default function Studio({ onOpenConnect }: StudioProps) {
         ...videoStream.getVideoTracks(),
         ...graph.dest.stream.getAudioTracks(),
       ]);
-      const handle = await startWhip(url, out, (state: WhipState, detail?: string) => {
+      const handle = await startWhip({ url, stream: out, onState: (state: WhipState, detail?: string) => {
         if (whipRef.current !== handle) return;
         if (state === 'live') {
           setLiveState('live');
@@ -728,7 +726,7 @@ export default function Studio({ onOpenConnect }: StudioProps) {
           setLiveState('error');
           setLiveDetail(detail ?? 'Connection failed.');
           showNotice(detail || 'Live connection failed.');
-        }
+        },
       });
       whipRef.current = handle;
     } catch (err) {
@@ -873,7 +871,10 @@ export default function Studio({ onOpenConnect }: StudioProps) {
 
   function onPointerDown(e: ReactPointerEvent<HTMLCanvasElement>) {
     const { x, y } = stageCoords(e);
-    const hit = hitTest(layersRef.current, x, y, e.currentTarget.clientWidth, e.currentTarget.clientHeight);
+    const cw = e.currentTarget.clientWidth;
+    const ch = e.currentTarget.clientHeight;
+    const ctx2d = e.currentTarget.getContext('2d');
+    const hit = ctx2d ? pickLayerAt(ctx2d, layersRef.current, cw, ch, x / cw, y / ch) : null;
     if (!hit) {
       setSelectedId(null);
       return;

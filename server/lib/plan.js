@@ -348,9 +348,18 @@ export function generateVideoPlan(input = {}) {
     });
   }
 
+  const slug =
+    title
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40) || 'video';
+
   return {
     prompt,
     title,
+    slug,
     topic,
     style: styleId,
     styleLabel: style.label,

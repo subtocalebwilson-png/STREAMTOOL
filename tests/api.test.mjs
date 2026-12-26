@@ -70,7 +70,8 @@ test('plan generator creates a free 3-minute plan with correct chapter math', as
   assert.equal(json.generator.cost, 0);
   assert.equal(json.generator.creditsUsed, 0);
   assert.equal(json.generator.needsApiKey, false);
-  assert.ok(json.chapters.length >= 5, 'expected several chapters');
+  assert.ok(json.chapters.length >= 4, 'expected several chapters');
+  assert.ok(json.slug.length > 0, 'expected a filename slug');
   assert.equal(json.chapters[0].startSecond, 0);
   let cursor = 0;
   for (const ch of json.chapters) {

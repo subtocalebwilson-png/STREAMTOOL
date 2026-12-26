@@ -224,6 +224,10 @@ export interface OfflineMusic {
   render(startSample: number, frames: number): { left: Float32Array; right: Float32Array };
 }
 
+/** Alias used by the video renderer. */
+export type MusicSynth = OfflineMusic;
+export const createMusicSynth = createOfflineMusic;
+
 function hashNoise(i: number): number {
   let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b);
   x ^= x >>> 13;

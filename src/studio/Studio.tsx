@@ -726,6 +726,7 @@ export default function Studio({ onOpenConnect }: StudioProps) {
           setLiveState('error');
           setLiveDetail(detail ?? 'Connection failed.');
           showNotice(detail || 'Live connection failed.');
+        }
         },
       });
       whipRef.current = handle;
